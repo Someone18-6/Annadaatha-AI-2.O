@@ -1,0 +1,8 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-paper text-ink font-sans antialiased;font-size:17px;line-height:1.6}
+:focus-visible{outline:3px solid #3F8A4F;outline-offset:2px}
+@keyframes ring{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.9);opacity:0}}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.ring{animation:ring 1.8s ease-out infinite}
+.dot{animation:dot 1.2s infinite}
+@media (prefers-reduced-motion:reduce){.ring,.dot{animation:none}}
