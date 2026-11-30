@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Annadata sample recorder</title>
+<body style="font-family:system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem">
+<h2>Record real test samples</h2>
+<p>Pick the language, type (or paste) the exact sentence you will say, press Record, speak, press Stop. Two files download: <code>NAME.webm</code> and <code>NAME.txt</code> (the reference). Put both in <code>audio_samples/&lt;lang&gt;/</code>. Use a native speaker; several sentences per language; also record in the noise of a real field.</p>
+<label>Language <select id="l"><option>te</option><option>ta</option><option>hi</option><option>kn</option><option>ml</option><option>en</option></select></label><br><br>
+<textarea id="t" rows="3" style="width:100%" placeholder="Exact sentence you will say (in its own script)"></textarea><br>
+<button id="r">Record</button> <button id="s" disabled>Stop &amp; save</button> <span id="m"></span>
+<script>
+let rec,chunks=[],n=0;const $=id=>document.getElementById(id);
+const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+$('r').onclick=async()=>{const st=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const base=`${$('l').value}_${String(++n).padStart(2,'0')}_${Date.now()%100000}`;const ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';
+dl(new Blob(chunks,{type:rec.mimeType}),base+'.'+ext);dl(new Blob([$('t').value.trim()],{type:'text/plain;charset=utf-8'}),base+'.txt');$('m').textContent='saved '+base};
+rec.start();$('r').disabled=true;$('s').disabled=false;$('m').textContent='recording…'};
+$('s').onclick=()=>{rec.stop();$('r').disabled=false;$('s').disabled=true};
+</script></body>
