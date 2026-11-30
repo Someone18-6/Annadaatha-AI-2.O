@@ -1,6 +1,6 @@
 # Annadaatha AI: Backend
  
-FastAPI service behind Annadata AI, a voice-first crop-problem assistant for Indian farmers. It supports English, Hindi, Telugu, Tamil, Kannada and Malayalam.
+FastAPI service behind Annadaatha AI, a voice-first crop-problem assistant for Indian farmers. It supports English, Hindi, Telugu, Tamil, Kannada and Malayalam.
  
 The backend turns a farmer's speech into text, finds relevant passages in a small knowledge base, asks an LLM to write a short answer from those passages only, checks the reply for safety, and can synthesise the answer as speech.
  
