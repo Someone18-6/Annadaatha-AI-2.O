@@ -1,4 +1,4 @@
-# Annadata AI: Your Voice. Your Farm. Your Future.
+# Annadaatha AI: Your Voice. Your Farm. Your Future.
  
 A voice-first crop-problem assistant for Indian farmers. Tap once and speak in English, Hindi, Telugu, Tamil, Kannada or Malayalam. The recording stops by itself, the question is transcribed, answered from retrieved TNAU/ICAR sources, and spoken back in the same language. Typing is only a fallback.
  
