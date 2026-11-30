@@ -1,0 +1,57 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        WITH_TTS: "false"
+        WITH_MITHI: "true"
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 6
+
+    environment:
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+      - DB_PATH=/data/annadata.db
+      - TTS_REF_DIR=/srv/tts_refs
+      - TTS_ENGINE=${TTS_ENGINE:-mithi}
+      - MITHI_VOICE=${MITHI_VOICE:-charvi}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-openai/gpt-oss-120b}
+      - KNOWLEDGE_DIR=/srv/knowledge
+      # --- v2 performance/diagnostics (all optional; defaults shown) ---
+      - WHISPER_PRELOAD=${WHISPER_PRELOAD:-true}
+      - TTS_PRELOAD=${TTS_PRELOAD:-false}   # Mithi is optional now: do not let its 6-language warm-up compete with Whisper for the CPU at start-up (set true to pre-warm)
+      - TTS_WARMUP=${TTS_WARMUP:-all}
+      # --- Phase 2: CPU/threads and transcript-quality tuning (all optional; empty = library default). Choose values from scripts/diag_tts.py output, not by guessing. ---
+      - TTS_THREADS=${TTS_THREADS:-}             # torch threads for Mithi. Unset = torch uses every core it can see, which oversubscribes a CPU-limited container and competes with Whisper
+      - WHISPER_THREADS=${WHISPER_THREADS:-0}    # CTranslate2 threads for Whisper (0 = library default). Keep TTS_THREADS + WHISPER_THREADS <= cores available to Docker
+      - MITHI_DEVICE=${MITHI_DEVICE:-}           # empty = Mithi decides; "cpu" forces CPU
+      - WHISPER_DIAG_DETECT=${WHISPER_DIAG_DETECT:-false}   # true: also report Whisper's own language guess in manual mode (diagnostic only; costs one extra encoder pass)
+      - WHISPER_MIN_TRANSCRIPT_CONF=${WHISPER_MIN_TRANSCRIPT_CONF:-0.40}   # UNCALIBRATED: below this the farmer is asked to check the transcript
+      - LLM_REASONING_EFFORT=${LLM_REASONING_EFFORT:-low}
+      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-1200}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+    volumes:
+      - annadata-data:/data
+      - model-cache:/root/.cache/huggingface
+      - ./backend/tts_refs:/srv/tts_refs:ro
+      - ./backend/knowledge:/srv/knowledge:ro
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  annadata-data:
+  model-cache:
