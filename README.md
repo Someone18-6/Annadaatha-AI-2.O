@@ -1,4 +1,3 @@
-
 # Annadaatha AI: Your Voice. Your Farm. Your Future.
  
 A voice-first crop-problem assistant for Indian farmers. Tap once and speak in English, Hindi, Telugu, Tamil, Kannada or Malayalam. The recording stops by itself, the question is transcribed, answered from retrieved TNAU/ICAR sources, and spoken back in the same language. Typing is only a fallback.
@@ -51,12 +50,23 @@ Farmer speaks ──► Whisper (speech to text) ──► language resolution
 └── TEST_REPORT.md
 ```
  
-Branches: `main` holds the full project. `backend` and `frontend` hold each part on its own. See `backend/README.md` and `frontend/README.md` for details on each part if present.
+Branches: `main` holds the full project. `backend` and `frontend` hold each part on its own.
+ 
+## Hackathon submission
+ 
+| Item | Link |
+|---|---|
+| Code | this repository |
+| Docker setup | `docker-compose.yml` (start with one command, see below) |
+| Demo video (3 minutes or less) | [YouTube link] |
+| Pitch deck (PDF) | [link or file] |
+| Live link (optional) | [link] |
  
 ## Quick start (Windows PowerShell)
  
-You need Docker Desktop and a Groq API key.
- 
+You need:
+- Docker Desktop, running.
+- A Groq API key, from console.groq.com. Without a key the app still starts, but answers come from an offline fallback and the app says so.
 ```powershell
 git clone https://github.com/Someone18-6/Annadaatha-AI-2.O.git
 cd Annadaatha-AI-2.O
@@ -70,11 +80,21 @@ docker compose logs -f backend    # watch start-up and timing lines
  
 Open http://localhost:8080.
  
+- The first build downloads models and can be long. It took about 26 minutes on one Windows machine. Later starts take seconds, because Docker reuses what it built.
 - The header shows **AI: on** when the key works. Check with `Invoke-RestMethod http://localhost:8080/api/llm/check`.
 - The backend loads Whisper and Mithi once in the background at start-up. This takes a minute or two on CPU. `/api/health` and `/api/tts/status` show when they are ready.
 - Pick a language in the Language box to tell Whisper, Groq and the voice exactly what to use, or leave Auto-detect.
 - Do not use `--no-cache` or `docker system prune` unless you want to download every model again.
 Your `.env` holds your key. It is ignored by git. Never commit it and never put a real key in `.env.example`.
+ 
+## Troubleshooting
+ 
+| Problem | Fix |
+|---|---|
+| `Bind for 0.0.0.0:8080 failed: port is already allocated` | Another program or container uses port 8080. Run `docker ps`, stop the one that has `8080->80`, then `docker compose up -d`. |
+| Page says "This site can't be reached" and the frontend log says `host not found in upstream "backend"` | Run `docker compose up -d --force-recreate frontend`. If it persists, `docker compose down` then `docker compose up -d`. Do not add `-v`, which would delete your volumes. |
+| Header shows AI off | Check `.env` has `GROQ_API_KEY=` followed by your key, then `docker compose up -d`. |
+| Backend not ready | Whisper loads in the background. Watch `docker compose logs -f backend` and `http://localhost:8080/api/health`. |
  
 ## Running the parts separately
  
@@ -153,6 +173,10 @@ Also work through `docs/BROWSER_TEST_CHECKLIST.md` and `docs/MANUAL_TEST_SIX_LAN
 - Kannada transliterated crop names (for example "paddy") are not always recognised.
 - Transcript confidence thresholds are uncalibrated starting values.
 - See `TEST_REPORT.md` and `EVAL_REPORT.md` for what was and was not tested.
+## License
+ 
+MIT. See `LICENSE`.
+ 
 ## Docs
  
 | File | Contents |
